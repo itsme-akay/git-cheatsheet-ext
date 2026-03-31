@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git Cheat Sheet | Ajay Kumar </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #f8f9fc;
+    --surface:   #ffffff;
+    --surface2:  #f1f4f9;
+    --border:    #e2e8f0;
+    --accent:    #2563eb;
+    --accent2:   #059669;
+    --danger:    #dc2626;
+    --warn:      #d97706;
+    --text:      #0f172a;
+    --muted:     #64748b;
+    --code:      #1d4ed8;
+    --radius:    10px;
+  }
+
+  html, body {
+    width: 440px;
+    min-height: 560px;
+    max-height: 620px;
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .header-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .header-title {
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header-sub {
+    font-size: 10px; color: var(--muted); margin-top: 1px;
+  }
+  .open-tab-btn {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 10px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .open-tab-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ── Search & Tabs ── */
+  .controls {
+    padding: 10px 14px 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .search-wrap {
+    position: relative; margin-bottom: 10px;
+  }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 12px; pointer-events: none;
+  }
+  .search {
+    width: 100%;
+    padding: 7px 10px 7px 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search:focus { border-color: var(--accent); }
+  .search::placeholder { color: var(--muted); }
+
+  .tabs {
+    display: flex; gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    display: flex; align-items: center; gap: 5px;
+    padding: 6px 11px;
+    border-radius: 7px 7px 0 0;
+    font-size: 11px; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    white-space: nowrap;
+    transition: all 0.15s;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .tab:hover { color: var(--accent); background: var(--surface2); }
+  .tab.active {
+    color: var(--accent);
+    background: var(--bg);
+    border-color: var(--border);
+    font-weight: 600;
+  }
+  .tab-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* ── Content ── */
+  .content {
+    height: 460px;
+    overflow-y: auto;
+    padding: 10px 14px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── Command Cards ── */
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    margin-bottom: 7px;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .cmd-card:hover { border-color: #bfdbfe; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.07); }
+
+  .cmd-header {
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 8px;
+  }
+  .cmd-badge {
+    font-size: 9px; font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .badge-info    { background: #dbeafe; color: #1d4ed8; }
+  .badge-safe    { background: #d1fae5; color: #065f46; }
+  .badge-caution { background: #fef3c7; color: #92400e; }
+  .badge-danger  { background: #fee2e2; color: #991b1b; }
+
+  .cmd-title {
+    font-size: 12px; font-weight: 600; flex: 1;
+  }
+
+  .code-row {
+    display: flex; align-items: center; gap: 8px;
+    background: #f0f4ff;
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .code-row:last-of-type { margin-bottom: 0; }
+  .code-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--code);
+    flex: 1;
+    word-break: break-all;
+  }
+  .copy-btn {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--accent2); border-color: var(--accent2); }
+
+  .cmd-desc {
+    font-size: 11px; color: var(--muted);
+    line-height: 1.5; margin-top: 6px;
+  }
+  .cmd-tip {
+    display: flex; align-items: flex-start; gap: 5px;
+    font-size: 10px; color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 5px; padding: 5px 8px;
+    margin-top: 6px; line-height: 1.4;
+  }
+
+  /* ── Section labels ── */
+  .section-label {
+    font-size: 10px; font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 12px 0 6px;
+  }
+  .section-label:first-child { margin-top: 4px; }
+
+  /* ── No results ── */
+  .no-results {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .no-results svg { margin-bottom: 10px; opacity: 0.4; }
+
+  /* ── Scrollbar fix for full-page ── */
+  body.fullpage { width: 100vw; max-height: none; height: auto; }
+  body.fullpage html { width: 100%; }
+  body.fullpage .content { height: auto; max-height: none; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">⎇</div>
+  <div>
+    <div class="header-title">Git Cheat Sheet</div>
+    <div class="header-sub">36 commands · Daily reference</div>
+  </div>
+  <button class="open-tab-btn" onclick="openFullPage()" title="Open in new tab">
+    ↗ Full View
+  </button>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search" type="text" id="searchInput" placeholder="Search commands…" autocomplete="off" />
+  </div>
+  <div class="tabs" id="tabBar">
+    <div class="tab active" data-cat="all">
+      <span class="tab-dot" style="background:#64748b"></span> All
+    </div>
+    <div class="tab" data-cat="basics">
+      <span class="tab-dot" style="background:#3b82f6"></span> Basics
+    </div>
+    <div class="tab" data-cat="branch">
+      <span class="tab-dot" style="background:#8b5cf6"></span> Branching
+    </div>
+    <div class="tab" data-cat="remote">
+      <span class="tab-dot" style="background:#10b981"></span> Remote
+    </div>
+    <div class="tab" data-cat="history">
+      <span class="tab-dot" style="background:#f59e0b"></span> History
+    </div>
+    <div class="tab" data-cat="undo">
+      <span class="tab-dot" style="background:#ef4444"></span> Undo
+    </div>
+    <div class="tab" data-cat="stash">
+      <span class="tab-dot" style="background:#06b6d4"></span> Stash
+    </div>
+    <div class="tab" data-cat="advanced">
+      <span class="tab-dot" style="background:#ec4899"></span> Advanced
+    </div>
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="content" id="mainContent"></div>
+
+<script>
+const COMMANDS = [
+  // ── BASICS ──
+  { cat: 'basics', badge: 'info', title: 'Initialize Repository',
+    cmds: ['git init'],
+    desc: 'Create a new local Git repository in the current folder.' },
+
+  { cat: 'basics', badge: 'safe', title: 'Check Status',
+    cmds: ['git status', 'git status -s'],
+    desc: 'Shows modified, staged, and untracked files. -s gives a compact view.' },
+
+  { cat: 'basics', badge: 'info', title: 'View Changes',
+    cmds: ['git diff', 'git diff --staged'],
+    desc: 'Shows unstaged changes. Use --staged to see what is already staged for commit.' },
+
+  { cat: 'basics', badge: 'safe', title: 'Stage Files',
+    cmds: ['git add filename.php', 'git add .', 'git add -p'],
+    desc: 'Add a specific file, all files, or interactively pick chunks with -p.',
+    tip: 'Use git add -p to review each change before staging it.' },
+
+  { cat: 'basics', badge: 'safe', title: 'Commit Changes',
+    cmds: ['git commit -m "Your message"', 'git commit --amend -m "Fixed message"'],
+    desc: 'Save staged changes. Use --amend to fix the last commit message (before pushing).' },
+
+  { cat: 'basics', badge: 'info', title: 'Configure Identity',
+    cmds: ['git config --global user.name "Your Name"', 'git config --global user.email "you@example.com"'],
+    desc: 'Set your name and email for all commits on this machine.' },
+
+  // ── BRANCH ──
+  { cat: 'branch', badge: 'info', title: 'List Branches',
+    cmds: ['git branch', 'git branch -a'],
+    desc: 'Show local branches. -a shows remote branches too.' },
+
+  { cat: 'branch', badge: 'safe', title: 'Create & Switch Branch',
+    cmds: ['git checkout -b feature/my-feature', 'git switch -c feature/my-feature'],
+    desc: 'Create a new branch and switch to it immediately. Both commands do the same thing.' },
+
+  { cat: 'branch', badge: 'safe', title: 'Switch Branch',
+    cmds: ['git checkout main', 'git switch main'],
+    desc: 'Switch to an existing branch.' },
+
+  { cat: 'branch', badge: 'safe', title: 'Merge Branch',
+    cmds: ['git merge feature/my-feature', 'git merge --no-ff feature/my-feature'],
+    desc: 'Merge a branch into the current one. --no-ff preserves merge commit history.' },
+
+  { cat: 'branch', badge: 'caution', title: 'Rename Branch',
+    cmds: ['git branch -m old-name new-name'],
+    desc: 'Rename a local branch. You may need to update the remote branch separately.' },
+
+  { cat: 'branch', badge: 'danger', title: 'Delete Branch',
+    cmds: ['git branch -d feature/my-feature', 'git branch -D feature/my-feature'],
+    desc: '-d deletes only if merged. -D force-deletes regardless of merge status.',
+    tip: 'Use -D with caution — unmerged work will be lost.' },
+
+  // ── REMOTE ──
+  { cat: 'remote', badge: 'info', title: 'Check Remote URL',
+    cmds: ['git remote -v'],
+    desc: 'Shows the fetch and push URLs for connected remote repositories.' },
+
+  { cat: 'remote', badge: 'safe', title: 'Clone Repository',
+    cmds: ['git clone https://github.com/user/repo.git', 'git clone https://github.com/user/repo.git my-folder'],
+    desc: 'Download a full repository. Optionally specify a local folder name.' },
+
+  { cat: 'remote', badge: 'safe', title: 'Pull Latest Code',
+    cmds: ['git pull', 'git pull origin main'],
+    desc: 'Fetch and merge remote changes. Specify remote + branch to be explicit.' },
+
+  { cat: 'remote', badge: 'safe', title: 'Fetch Without Merge',
+    cmds: ['git fetch', 'git fetch --all'],
+    desc: 'Download remote changes without merging them. Safe way to preview updates.' },
+
+  { cat: 'remote', badge: 'safe', title: 'Push to Remote',
+    cmds: ['git push', 'git push origin feature/my-feature', 'git push -u origin feature/my-feature'],
+    desc: 'Upload commits. Use -u to set the upstream tracking for a new branch.' },
+
+  { cat: 'remote', badge: 'caution', title: 'Add / Change Remote',
+    cmds: ['git remote add origin https://github.com/user/repo.git', 'git remote set-url origin https://github.com/user/new-repo.git'],
+    desc: 'Add a new remote called origin, or update an existing remote URL.' },
+
+  { cat: 'remote', badge: 'danger', title: 'Force Push',
+    cmds: ['git push --force-with-lease'],
+    desc: 'Force push but only if nobody else pushed since your last fetch. Safer than --force.',
+    tip: 'Never force push to main or shared branches.' },
+
+  // ── HISTORY ──
+  { cat: 'history', badge: 'info', title: 'View Commit Log',
+    cmds: ['git log --oneline', 'git log --oneline --graph --all', 'git log -n 10'],
+    desc: 'Compact commit history. --graph shows branch topology. -n limits the count.' },
+
+  { cat: 'history', badge: 'info', title: 'Search Commits',
+    cmds: ['git log --grep="login fix"', 'git log -S "function myFunc"'],
+    desc: 'Find commits by message with --grep, or find commits that changed a string with -S.' },
+
+  { cat: 'history', badge: 'info', title: 'View Specific Commit',
+    cmds: ['git show abc1234'],
+    desc: 'Shows the diff and metadata of a specific commit by its hash.' },
+
+  { cat: 'history', badge: 'info', title: 'Blame a File',
+    cmds: ['git blame filename.php'],
+    desc: 'Shows which commit and author last modified each line of a file.' },
+
+  { cat: 'history', badge: 'info', title: 'Compare Branches / Commits',
+    cmds: ['git diff main..feature/my-feature', 'git diff abc1234 def5678'],
+    desc: 'Compare differences between two branches or two commit hashes.' },
+
+  // ── UNDO ──
+  { cat: 'undo', badge: 'safe', title: 'Discard Unstaged Changes',
+    cmds: ['git checkout -- filename.php', 'git restore filename.php'],
+    desc: 'Revert a file to the last committed state. Does not affect staged changes.' },
+
+  { cat: 'undo', badge: 'safe', title: 'Unstage a File',
+    cmds: ['git reset HEAD filename.php', 'git restore --staged filename.php'],
+    desc: 'Remove a file from staging without losing your edits.' },
+
+  { cat: 'undo', badge: 'caution', title: 'Undo Last Commit (Keep Changes)',
+    cmds: ['git reset --soft HEAD~1'],
+    desc: 'Moves HEAD back one commit but keeps all changes staged. Safe for local work.' },
+
+  { cat: 'undo', badge: 'caution', title: 'Undo Last Commit (Unstage Changes)',
+    cmds: ['git reset --mixed HEAD~1'],
+    desc: 'Moves HEAD back one commit and unstages changes, but keeps your files intact.' },
+
+  { cat: 'undo', badge: 'danger', title: 'Hard Reset (Destructive)',
+    cmds: ['git reset --hard HEAD~1', 'git reset --hard abc1234'],
+    desc: 'Moves HEAD and discards all changes. Cannot be undone easily.',
+    tip: 'You will permanently lose uncommitted work. Use with extreme caution.' },
+
+  { cat: 'undo', badge: 'safe', title: 'Revert a Commit (Safe Undo)',
+    cmds: ['git revert abc1234'],
+    desc: 'Creates a new commit that undoes the changes from a previous commit. Safe on shared branches.' },
+
+  // ── STASH ──
+  { cat: 'stash', badge: 'safe', title: 'Stash Changes',
+    cmds: ['git stash', 'git stash push -m "WIP: login form"'],
+    desc: 'Temporarily save uncommitted changes so you can switch context.' },
+
+  { cat: 'stash', badge: 'safe', title: 'List & View Stashes',
+    cmds: ['git stash list', 'git stash show -p stash@{0}'],
+    desc: 'See all saved stashes. Use show -p to see the full diff of a stash.' },
+
+  { cat: 'stash', badge: 'safe', title: 'Apply / Pop Stash',
+    cmds: ['git stash apply', 'git stash pop', 'git stash apply stash@{1}'],
+    desc: 'apply keeps the stash saved; pop applies and removes it from the list.' },
+
+  { cat: 'stash', badge: 'caution', title: 'Drop / Clear Stash',
+    cmds: ['git stash drop stash@{0}', 'git stash clear'],
+    desc: 'Remove one stash entry, or clear all stashes permanently.' },
+
+  // ── ADVANCED ──
+  { cat: 'advanced', badge: 'safe', title: 'Cherry-Pick a Commit',
+    cmds: ['git cherry-pick abc1234'],
+    desc: 'Apply a single commit from another branch onto the current branch.' },
+
+  { cat: 'advanced', badge: 'caution', title: 'Rebase Branch',
+    cmds: ['git rebase main', 'git rebase -i HEAD~3'],
+    desc: 'Move your branch on top of main. Use -i (interactive) to squash or reorder commits.',
+    tip: 'Never rebase branches that others are working on.' },
+
+  { cat: 'advanced', badge: 'info', title: 'Tag a Release',
+    cmds: ['git tag v1.0.0', 'git tag -a v1.0.0 -m "Release v1.0.0"', 'git push origin --tags'],
+    desc: 'Mark a commit as a release. -a creates an annotated tag. Push tags separately.' },
+
+  { cat: 'advanced', badge: 'info', title: 'Clean Untracked Files',
+    cmds: ['git clean -n', 'git clean -fd'],
+    desc: '-n does a dry run (shows what would be deleted). -fd actually removes untracked files and directories.',
+    tip: 'Always run -n first to preview what will be deleted.' },
+];
+
+const BADGE_MAP = { info:'badge-info', safe:'badge-safe', caution:'badge-caution', danger:'badge-danger' };
+const BADGE_LABEL = { info:'Info', safe:'Safe', caution:'Caution', danger:'Danger' };
+
+let currentCat = 'all';
+let searchTerm = '';
+let copied = null;
+
+function renderContent() {
+  const container = document.getElementById('mainContent');
+  const filtered = COMMANDS.filter(c => {
+    const matchCat = currentCat === 'all' || c.cat === currentCat;
+    const q = searchTerm.toLowerCase();
+    const matchSearch = !q ||
+      c.title.toLowerCase().includes(q) ||
+      c.desc.toLowerCase().includes(q) ||
+      c.cmds.some(cmd => cmd.toLowerCase().includes(q));
+    return matchCat && matchSearch;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `
+      <div class="no-results">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <div>No commands match "<strong>${searchTerm}</strong>"</div>
+      </div>`;
+    return;
+  }
+
+  // Group by cat when "all" tab is active
+  let html = '';
+  if (currentCat === 'all' && !searchTerm) {
+    const groups = {};
+    const catOrder = ['basics','branch','remote','history','undo','stash','advanced'];
+    const catLabel = { basics:'Basics', branch:'Branching', remote:'Remote & Sync', history:'History & Log', undo:'Undo & Reset', stash:'Stash', advanced:'Advanced' };
+    filtered.forEach(c => { (groups[c.cat] = groups[c.cat] || []).push(c); });
+    catOrder.forEach(cat => {
+      if (!groups[cat]) return;
+      html += `<div class="section-label">${catLabel[cat]}</div>`;
+      groups[cat].forEach(c => { html += buildCard(c); });
+    });
+  } else {
+    filtered.forEach(c => { html += buildCard(c); });
+  }
+  container.innerHTML = html;
+  addCopyListeners();
+}
+
+function buildCard(c) {
+  const codeRows = c.cmds.map((cmd, i) => `
+    <div class="code-row">
+      <span class="code-text">${escHtml(cmd)}</span>
+      <button class="copy-btn" data-cmd="${escAttr(cmd)}" title="Copy">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+    </div>`).join('');
+
+  const tip = c.tip ? `<div class="cmd-tip">⚠ ${escHtml(c.tip)}</div>` : '';
+
+  return `
+    <div class="cmd-card">
+      <div class="cmd-header">
+        <span class="cmd-badge ${BADGE_MAP[c.badge]}">${BADGE_LABEL[c.badge]}</span>
+        <span class="cmd-title">${escHtml(c.title)}</span>
+      </div>
+      ${codeRows}
+      <div class="cmd-desc">${escHtml(c.desc)}</div>
+      ${tip}
+    </div>`;
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(s) { return s.replace(/"/g,'&quot;'); }
+
+function addCopyListeners() {
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.getAttribute('data-cmd');
+      navigator.clipboard.writeText(cmd).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+        }, 1500);
+      });
+    });
+  });
+}
+
+// Tabs
+document.getElementById('tabBar').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  currentCat = tab.dataset.cat;
+  renderContent();
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  if (searchTerm) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelector('[data-cat="all"]').classList.add('active');
+    currentCat = 'all';
+  }
+  renderContent();
+});
+
+// Open in full tab
+function openFullPage() {
+  if (typeof chrome !== 'undefined' && chrome.tabs) {
+    chrome.tabs.create({ url: chrome.runtime.getURL('popup.html') });
+  } else {
+    window.open(window.location.href, '_blank', 'width=700,height=900');
+  }
+}
+
+// Detect if opened as full page (not popup)
+if (window.innerWidth > 500) {
+  document.body.classList.add('fullpage');
+  document.querySelector('.content').style.height = 'auto';
+  document.querySelector('.content').style.maxHeight = 'none';
+}
+
+renderContent();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Git Commands Cheat Sheet",
+  "version": "1.0",
+  "description": "Daily Git commands reference — clean, fast, and always one click away.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Git Cheat Sheet"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
